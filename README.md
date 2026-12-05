@@ -1,90 +1,74 @@
-# Gauntlet Builder
+# Gauntlet (simple)
 
-Build multi-agent evaluation and revision loops — "Gauntlets" — without writing a
-large orchestration prompt by hand.
+Type the prompt you were going to give your AI session. Get it back as a
+**Gauntlet Loop**: a prompt that makes the agent build the work, prove it with
+evidence, have it reviewed independently, revise, and repeat until every check
+passes, or stop honestly and say why it couldn't.
 
-You describe what you want done and what would count as proof it worked. The app
-turns that into a complete orchestration package: agent roles, ownership
-boundaries, communication rules, evaluation rubrics, approval policy, revision
-behaviour, regression protection, and stopping conditions — ready to paste into
-Claude Code, Codex, a research agent, or a plain chat model.
+This is the one-page version. The full multi-screen builder (wizard, presets,
+diagrams, rubrics) lives on the `main` branch.
 
-![The Gauntlet Builder dashboard, showing saved Gauntlets and the preset library](docs/dashboard.png)
+![The Gauntlet page: a saved prompt in the sidebar, the prompt form, and the generated Gauntlet Loop prompt](docs/screenshot.png)
 
-## The point of it
+## How it works
 
-An agent left to judge its own work will declare victory. A Gauntlet separates
-the building from the reviewing, requires evidence rather than assertion, and —
-the part that matters most — refuses to let a run claim success just because it
-ran out of rounds. Every generated prompt states explicitly:
+1. Write your prompt. That is the only required field.
+2. Optionally add **Goal**, **Context**, **Constraints** or **Done when** if you
+   want to separate those out.
+3. Press **Make Gauntlet** (or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>).
 
-> Continue until every mandatory approval condition is satisfied, or stop
-> honestly with an unresolved status when a safety, budget, conflict, or
-> feasibility boundary is reached.
+Your fields go to your local AI with a large built-in system prompt. That system
+prompt tells the model exactly how to write the Gauntlet: it keeps your request
+word for word, writes checkable acceptance criteria with how each is verified,
+picks reviewers that suit the task (code, research, writing, UI), sets a round
+limit, and defines the loop, the rules, and an honest final report. The result
+streams in, including the model's thinking, and you copy it into Claude Code,
+Codex, or whatever you are using.
+
+Everything you type is saved in the sidebar automatically.
 
 ## Running it
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # test suite
-npm run build    # production build
+npm test
+npm run build
 ```
 
-No account, no backend, no paid services. Everything is stored in your browser's
-local storage.
+Then open **Settings** (bottom left) and point it at your AI:
 
-## How it is put together
-
-```
-src/
-  model/         Typed data model, plain-language catalogs, defaults, migration
-  engine/        Prompt generation — pure, deterministic, no React
-  validation/    Configuration rules, classified by severity
-  presets/       14 project presets and the sample Gauntlets
-  services/      Local storage, import/export
-  state/         Single reducer over everything persisted
-  components/    UI, grouped by concern
-  views/         The seven top-level screens
-  test/          Engine, validation, persistence, UI, and console-cleanliness
-```
-
-Two rules hold the architecture together:
-
-**Prompt generation never touches presentation.** `generatePackage(config)` takes
-a typed `GauntletConfig` and returns seven output documents. It is pure and
-deterministic — the same config always produces byte-identical output, which the
-test suite asserts directly.
-
-**The catalog is the single source of wording.** Every option a user can pick
-lives in `model/catalog.ts` with its label, its plain-language explanation, and
-the rule text it contributes to the generated prompt. The UI renders from it and
-the engine quotes from it, so the wording a user selected is the wording that
-reaches the agent.
-
-## What it generates
-
-Seven outputs per Gauntlet:
-
-| Output | What it is for |
+| Setting | What it does |
 | --- | --- |
-| Master prompt | The whole workflow, ready to paste into an agent |
-| Agent instructions | A standalone prompt per agent, for real sub-agents |
-| Evaluation rubric | The scoring sheet reviewers judge against |
-| Workflow JSON | Machine-readable configuration |
-| Workflow YAML | The same, for orchestration tooling |
-| Plain-English summary | How the Gauntlet behaves, without jargon |
-| Execution checklist | Verify the AI actually followed the workflow |
+| Server URL | Any OpenAI-compatible endpoint, e.g. `http://localhost:8080/v1` for llama.cpp. Defaults to `http://10.0.0.10:8000/v1`. |
+| Model | The model name the server expects. **Test connection** lists what is available. |
+| API key | Only if your server needs one. |
+| Temperature / Max tokens | Generation settings. Max tokens `0` leaves the limit to the server. |
+| Route through the dev server | On by default. See below. |
+| System prompt | The full instructions sent to the model. Edit freely; **Reset to default** brings back the built-in one. |
 
-When the target environment cannot spawn real sub-agents, the master prompt
-switches to a sequential simulation mode with explicit role delimiters and
-context resets — and says plainly that this is weaker than true isolation rather
-than pretending otherwise.
+### Why requests go through the dev server
 
-## Data and schema
+llama.cpp and most local servers don't send CORS headers, so a web page can't
+call them directly. With **Route through the dev server** on, the page calls
+`/__llm/...` on the Vite server, which forwards the request to your AI and
+streams the answer back (`server/llmProxy.ts`). This works under `npm run dev`
+and `npm run preview`. If your server does allow browser requests, you can turn
+it off.
 
-Saved Gauntlets carry a `schemaVersion`. Older exports are migrated forward on
-import, one version at a time, with missing sections restored from defaults
-rather than rejected — a partially-valid import is more useful than an error.
-Agents, criteria, edges and checkpoints all carry stable IDs so references
-survive renames, reordering, and export/import round-trips.
+## Layout
+
+```
+server/llmProxy.ts       Vite plugin: forwards /__llm/* to the AI server, streaming
+src/
+  App.tsx                State, saving, and the generate/stop flow
+  components/            Sidebar, Editor, Output, SettingsDialog, Icons
+  lib/systemPrompt.ts    The built-in system prompt and the user-message builder
+  lib/llm.ts             Streaming chat client (SSE, reasoning, <think> tags)
+  lib/storage.ts         localStorage for prompts, settings, and theme
+  styles/                Design tokens and page styles
+  test/                  Client, prompt, and UI tests
+```
+
+No account and no backend. Prompts and settings stay in your browser's local
+storage.

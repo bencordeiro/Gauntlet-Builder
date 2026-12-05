@@ -116,9 +116,8 @@
   --duration-normal: 200ms;
   --duration-slow: 320ms;
 
-  --layout-max: 1440px;
-  --sidebar-width: 232px;
-  --summary-width: 300px;
+  --sidebar-width: 264px;
+  --page-max: 860px;
 }
 
 /* ------------------------------------------------------------------ *
@@ -174,18 +173,6 @@
   --shadow-md: 0 4px 12px rgb(28 28 25 / 0.08), 0 1px 3px rgb(28 28 25 / 0.05);
   --shadow-lg: 0 12px 32px rgb(28 28 25 / 0.12), 0 2px 8px rgb(28 28 25 / 0.06);
   --shadow-focus: 0 0 0 3px rgb(79 86 214 / 0.28);
-
-  /* Diagram-specific, so node fills stay legible in both themes. */
-  --node-build: #f3f6fd;
-  --node-build-border: #b9c4ea;
-  --node-review: #fdf3ef;
-  --node-review-border: #e9c0ac;
-  --node-orchestrate: #f1f0fa;
-  --node-orchestrate-border: #c3bfe4;
-  --node-human: #eef7f0;
-  --node-human-border: #a9d3b5;
-  --edge-line: var(--grey-400);
-  --edge-line-strong: var(--accent-500);
 }
 
 /* ------------------------------------------------------------------ *
@@ -241,17 +228,6 @@
     --shadow-md: 0 4px 14px rgb(0 0 0 / 0.55), 0 1px 3px rgb(0 0 0 / 0.35);
     --shadow-lg: 0 16px 40px rgb(0 0 0 / 0.6), 0 2px 8px rgb(0 0 0 / 0.4);
     --shadow-focus: 0 0 0 3px rgb(107 118 230 / 0.4);
-
-    --node-build: #1a1e2e;
-    --node-build-border: #3c4670;
-    --node-review: #2b1f1a;
-    --node-review-border: #6d4b39;
-    --node-orchestrate: #221f31;
-    --node-orchestrate-border: #4a4372;
-    --node-human: #172519;
-    --node-human-border: #3a6344;
-    --edge-line: var(--grey-600);
-    --edge-line-strong: var(--accent-400);
   }
 }
 
@@ -304,26 +280,4 @@
   --shadow-md: 0 4px 14px rgb(0 0 0 / 0.55), 0 1px 3px rgb(0 0 0 / 0.35);
   --shadow-lg: 0 16px 40px rgb(0 0 0 / 0.6), 0 2px 8px rgb(0 0 0 / 0.4);
   --shadow-focus: 0 0 0 3px rgb(107 118 230 / 0.4);
-
-  --node-build: #1a1e2e;
-  --node-build-border: #3c4670;
-  --node-review: #2b1f1a;
-  --node-review-border: #6d4b39;
-  --node-orchestrate: #221f31;
-  --node-orchestrate-border: #4a4372;
-  --node-human: #172519;
-  --node-human-border: #3a6344;
-  --edge-line: var(--grey-600);
-  --edge-line-strong: var(--accent-400);
-}
-
-/* Compact density trims vertical rhythm without changing type size. */
-:root[data-density='compact'] {
-  --space-3: 0.625rem;
-  --space-4: 0.8125rem;
-  --space-5: 1rem;
-  --space-6: 1.25rem;
-  --space-8: 1.625rem;
-  --space-10: 2rem;
-  --space-12: 2.25rem;
 }
