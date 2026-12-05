@@ -51,5 +51,6 @@ describe('DEFAULT_SYSTEM_PROMPT', () => {
     }
     expect(DEFAULT_SYSTEM_PROMPT).toContain('Reaching the round limit is not success.');
     expect(DEFAULT_SYSTEM_PROMPT).toContain('A false APPROVED is the only real failure.');
+    expect(DEFAULT_SYSTEM_PROMPT).toContain('Never use the vague word itself as a criterion or a constraint.');
   });
 });
